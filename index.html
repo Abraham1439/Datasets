@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación de Datasets — Proyecto de Ciencia de Datos</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0f11;
+    --bg2: #15161a;
+    --bg3: #1c1d22;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #f0efe8;
+    --muted: #7a7870;
+    --muted2: #9e9c94;
+    --accent: #c8f060;
+    --accent2: #a8d840;
+    --accent-dim: rgba(200,240,96,0.12);
+    --accent-dim2: rgba(200,240,96,0.06);
+    --blue: #60b0f0;
+    --blue-dim: rgba(96,176,240,0.12);
+    --amber: #f0c060;
+    --amber-dim: rgba(240,192,96,0.12);
+    --red: #f07060;
+    --red-dim: rgba(240,112,96,0.12);
+    --coral: #f08060;
+    --coral-dim: rgba(240,128,96,0.12);
+  }
+ 
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+ 
+  a { color: var(--accent); text-decoration: none; transition: opacity 0.2s; }
+  a:hover { opacity: 0.75; }
+ 
+  /* ─── HEADER ─── */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    max-width: 1100px;
+    margin: 0 auto;
+    overflow: hidden;
+  }
+ 
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; left: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,240,96,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+ 
+  .hero-tag {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,240,96,0.2);
+    border-radius: 99px;
+    padding: 5px 14px;
+    margin-bottom: 24px;
+  }
+ 
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(36px, 5vw, 58px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+ 
+  .hero h1 span { color: var(--accent); }
+ 
+  .hero-sub {
+    font-size: 16px;
+    color: var(--muted2);
+    max-width: 560px;
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+ 
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    flex-wrap: wrap;
+  }
+ 
+  .hero-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+ 
+  .hero-stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text);
+  }
+ 
+  .hero-stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+ 
+  .divider {
+    height: 1px;
+    background: var(--border);
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+ 
+  /* ─── SECTION ─── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px;
+  }
+ 
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+ 
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 32px;
+  }
+ 
+  /* ─── CRITERIA REFERENCE ─── */
+  .criteria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 48px;
+  }
+ 
+  .criterion-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: border-color 0.2s;
+  }
+ 
+  .criterion-card:hover { border-color: var(--border2); }
+ 
+  .criterion-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+ 
+  .criterion-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+ 
+  .criterion-desc {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+ 
+  /* ─── RANKING TABLE ─── */
+  .ranking-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+ 
+  .ranking-table th {
+    text-align: left;
+    padding: 10px 12px;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .ranking-table td {
+    padding: 12px 12px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+ 
+  .ranking-table tr.top-row td { background: rgba(200,240,96,0.04); }
+  .ranking-table tr.top-row td:first-child { border-left: 2px solid var(--accent); }
+ 
+  .rank-num {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--muted);
+    min-width: 28px;
+    display: inline-block;
+  }
+ 
+  .rank-num.gold { color: var(--accent); }
+  .rank-num.silver { color: var(--muted2); }
+  .rank-num.bronze { color: var(--coral); }
+ 
+  .ds-link {
+    font-weight: 500;
+    color: var(--text);
+    font-size: 14px;
+    transition: color 0.2s;
+  }
+ 
+  .ds-link:hover { color: var(--accent); }
+ 
+  .badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 99px;
+    font-family: 'Syne', sans-serif;
+    letter-spacing: 0.05em;
+  }
+ 
+  .badge-excellent { background: rgba(100,180,50,0.15); color: #90d050; border: 1px solid rgba(100,180,50,0.2); }
+  .badge-good { background: var(--blue-dim); color: var(--blue); border: 1px solid rgba(96,176,240,0.2); }
+  .badge-acceptable { background: var(--amber-dim); color: var(--amber); border: 1px solid rgba(240,192,96,0.2); }
+  .badge-poor { background: var(--red-dim); color: var(--red); border: 1px solid rgba(240,112,96,0.2); }
+ 
+  .rec-yes { color: #90d050; font-weight: 600; font-size: 12px; }
+  .rec-no { color: var(--red); font-weight: 600; font-size: 12px; }
+  .rec-opt { color: var(--amber); font-weight: 600; font-size: 12px; }
+ 
+  .score-total {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+ 
+  .score-cell { display: flex; align-items: baseline; gap: 3px; }
+  .score-max { font-size: 11px; color: var(--muted); }
+ 
+  .mini-bars {
+    display: flex;
+    gap: 3px;
+    align-items: flex-end;
+    height: 24px;
+  }
+ 
+  .mini-bar {
+    width: 8px;
+    border-radius: 2px;
+    transition: opacity 0.2s;
+  }
+ 
+  /* ─── DATASET CARDS ─── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+ 
+  .ds-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color 0.25s, transform 0.2s;
+  }
+ 
+  .ds-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-1px);
+  }
+ 
+  .ds-card.winner {
+    border-color: rgba(200,240,96,0.3);
+  }
+ 
+  .ds-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 24px 28px 20px;
+    gap: 20px;
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .ds-card-left { flex: 1; }
+ 
+  .ds-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+ 
+  .ds-rank-badge {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+ 
+  .ds-card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+ 
+  .ds-card-desc {
+    font-size: 13px;
+    color: var(--muted2);
+    font-weight: 300;
+    margin-bottom: 12px;
+  }
+ 
+  .ds-meta-row {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+ 
+  .ds-meta-item { font-size: 12px; color: var(--muted); }
+  .ds-meta-item span { color: var(--muted2); font-weight: 500; }
+ 
+  .ds-card-right {
+    text-align: right;
+    flex-shrink: 0;
+  }
+ 
+  .ds-score-big {
+    font-family: 'Syne', sans-serif;
+    font-size: 42px;
+    font-weight: 800;
+    line-height: 1;
+  }
+ 
+  .ds-score-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+ 
+  .ds-card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+ 
+  @media (max-width: 680px) {
+    .ds-card-body { grid-template-columns: 1fr; }
+    .ds-card-header { flex-direction: column; }
+    .ds-card-right { text-align: left; }
+    .hero { padding: 60px 24px 40px; }
+    .section { padding: 40px 24px; }
+    .ranking-table { display: none; }
+  }
+ 
+  .criteria-section {
+    padding: 20px 28px;
+    border-right: 1px solid var(--border);
+  }
+ 
+  .criteria-section:last-child { border-right: none; }
+ 
+  .crit-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+ 
+  .crit-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+ 
+  .crit-row-label {
+    font-size: 12px;
+    color: var(--muted2);
+    width: 90px;
+    flex-shrink: 0;
+  }
+ 
+  .crit-bar-wrap {
+    flex: 1;
+    height: 5px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+ 
+  .crit-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+ 
+  .crit-row-score {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    width: 28px;
+    text-align: right;
+  }
+ 
+  .notes-section {
+    padding: 16px 28px;
+    border-top: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+  }
+ 
+  .notes-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+    font-family: 'Syne', sans-serif;
+  }
+ 
+  .notes-text {
+    font-size: 12px;
+    color: var(--muted2);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+ 
+  .cols-text {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: monospace;
+    margin-top: 6px;
+    line-height: 1.5;
+  }
+ 
+  .ds-link-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,240,96,0.2);
+    border-radius: 8px;
+    padding: 7px 14px;
+    margin-top: 10px;
+    transition: background 0.2s, border-color 0.2s;
+    text-decoration: none;
+  }
+ 
+  .ds-link-btn:hover {
+    background: rgba(200,240,96,0.2);
+    border-color: rgba(200,240,96,0.4);
+    opacity: 1;
+    color: var(--accent);
+  }
+ 
+  .arrow { font-size: 14px; }
+ 
+  /* ─── WINNER HIGHLIGHT ─── */
+  .winner-banner {
+    background: linear-gradient(135deg, rgba(200,240,96,0.1), rgba(200,240,96,0.04));
+    border: 1px solid rgba(200,240,96,0.2);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+ 
+  .winner-icon {
+    font-size: 48px;
+    flex-shrink: 0;
+  }
+ 
+  .winner-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+ 
+  .winner-text h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+ 
+  .winner-text p {
+    font-size: 13px;
+    color: var(--muted2);
+    font-weight: 300;
+    max-width: 520px;
+  }
+ 
+  /* ─── FOOTER ─── */
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 40px 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 12px;
+  }
+ 
+  footer p { font-size: 12px; color: var(--muted); }
+ 
+  /* ─── SCORE COLOR HELPERS ─── */
+  .c-green { color: #90d050; }
+  .c-blue { color: var(--blue); }
+  .c-amber { color: var(--amber); }
+  .c-red { color: var(--red); }
+ 
+  .fill-green { background: #90d050; }
+  .fill-blue { background: var(--blue); }
+  .fill-amber { background: var(--amber); }
+  .fill-red { background: var(--red); }
+  .fill-teal { background: #60d0c8; }
+  .fill-coral { background: var(--coral); }
+</style>
+</head>
+<body>
+ 
+<!-- ══════════════════════════════════ HERO ══════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-tag">Ciencia de Datos · Evaluación Académica · 2025</div>
+  <h1>Evaluación de <span>Datasets</span><br>para Proyecto de DS</h1>
+  <p class="hero-sub">Análisis riguroso de 10 datasets de Kaggle según 6 criterios clave: estructura, tamaño, complejidad, calidad de datos, potencial de negocio y aptitud para EDA.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <span class="hero-stat-num">10</span>
+      <span class="hero-stat-label">Datasets evaluados</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">6</span>
+      <span class="hero-stat-label">Criterios por dataset</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">60</span>
+      <span class="hero-stat-label">Puntaje máximo</span>
+    </div>
+    <div class="hero-stat">
+      <span class="hero-stat-num">54</span>
+      <span class="hero-stat-label">Mejor puntaje obtenido</span>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ══════════════════════════════ CRITERIOS ════════════════════════════════ -->
+<section class="section">
+  <div class="section-label">Marco de evaluación</div>
+  <div class="section-title">6 criterios de calificación (0–10 c/u)</div>
+  <div class="criteria-grid">
+    <div class="criterion-card">
+      <div class="criterion-num">01</div>
+      <div class="criterion-name">Estructura y formato</div>
+      <div class="criterion-desc">¿Es tabular? ¿CSV/Excel? Nombres de columnas claros y utilizables.</div>
+    </div>
+    <div class="criterion-card">
+      <div class="criterion-num">02</div>
+      <div class="criterion-name">Tamaño y dimensiones</div>
+      <div class="criterion-desc">Ideal: 10K–100K filas y más de 12 columnas para análisis estadístico significativo.</div>
+    </div>
+    <div class="criterion-card">
+      <div class="criterion-num">03</div>
+      <div class="criterion-name">Complejidad</div>
+      <div class="criterion-desc">Mix de variables numéricas, categóricas, fechas y texto libre. Penaliza los mono-tipo.</div>
+    </div>
+    <div class="criterion-card">
+      <div class="criterion-num">04</div>
+      <div class="criterion-name">Nivel de "suciedad"</div>
+      <div class="criterion-desc">Nulos, outliers, inconsistencias son deseables. Usability Kaggle &lt; 8 = mejor puntaje.</div>
+    </div>
+    <div class="criterion-card">
+      <div class="criterion-num">05</div>
+      <div class="criterion-name">Potencial de negocio</div>
+      <div class="criterion-desc">Problema claro de clasificación o regresión. Variable objetivo definida o definible.</div>
+    </div>
+    <div class="criterion-card">
+      <div class="criterion-num">06</div>
+      <div class="criterion-name">Potencial para EDA</div>
+      <div class="criterion-desc">Permite medias, medianas, correlaciones, visualizaciones ricas y análisis multivariado.</div>
+    </div>
+  </div>
+ 
+  <!-- CLASIFICACIÓN FINAL -->
+  <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:8px;">
+    <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;">
+      <span class="badge badge-excellent">Excelente</span>
+      <span style="font-size:13px;color:var(--muted2);">50 – 60 puntos</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;">
+      <span class="badge badge-good">Bueno</span>
+      <span style="font-size:13px;color:var(--muted2);">40 – 49 puntos</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;">
+      <span class="badge badge-acceptable">Aceptable</span>
+      <span style="font-size:13px;color:var(--muted2);">30 – 39 puntos</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 16px;">
+      <span class="badge badge-poor">Deficiente</span>
+      <span style="font-size:13px;color:var(--muted2);">&lt; 30 puntos</span>
+    </div>
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ══════════════════════════════ RANKING TABLE ═════════════════════════════ -->
+<section class="section">
+  <div class="section-label">Ranking comparativo</div>
+  <div class="section-title">Los 10 datasets de mayor a menor puntaje</div>
+ 
+  <table class="ranking-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Dataset</th>
+        <th>Estructura</th>
+        <th>Tamaño</th>
+        <th>Complejidad</th>
+        <th>Suciedad</th>
+        <th>Negocio</th>
+        <th>EDA</th>
+        <th>Total</th>
+        <th>Clasificación</th>
+        <th>Recomendación</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="top-row">
+        <td><span class="rank-num gold">01</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand" target="_blank">Hotel Booking Demand</a></td>
+        <td class="c-green">9</td><td class="c-green">9</td><td class="c-green">9</td><td class="c-green">9</td><td class="c-green">9</td><td class="c-green">9</td>
+        <td><div class="score-cell"><span class="score-total c-green">54</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-excellent">Excelente</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr class="top-row">
+        <td><span class="rank-num silver">02</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis" target="_blank">DataCo Supply Chain</a></td>
+        <td class="c-green">9</td><td class="c-green">9</td><td class="c-green">9</td><td class="c-green">8</td><td class="c-green">9</td><td class="c-green">9</td>
+        <td><div class="score-cell"><span class="score-total c-green">53</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-excellent">Excelente</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr class="top-row">
+        <td><span class="rank-num bronze">03</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/maxhorowitz/nflplaybyplay2009to2016" target="_blank">NFL Play-by-Play 2009–2018</a></td>
+        <td class="c-green">9</td><td class="c-green">10</td><td class="c-green">8</td><td class="c-green">8</td><td class="c-green">8</td><td class="c-green">9</td>
+        <td><div class="score-cell"><span class="score-total c-green">52</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-excellent">Excelente</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">04</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset" target="_blank">Spotify Tracks Dataset</a></td>
+        <td class="c-green">9</td><td class="c-green">9</td><td class="c-green">8</td><td class="c-blue">6</td><td class="c-green">8</td><td class="c-green">9</td>
+        <td><div class="score-cell"><span class="score-total c-blue">49</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-good">Bueno</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">05</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/zynicide/wine-reviews" target="_blank">Wine Reviews</a></td>
+        <td class="c-green">9</td><td class="c-green">9</td><td class="c-green">8</td><td class="c-blue">6</td><td class="c-green">8</td><td class="c-green">8</td>
+        <td><div class="score-cell"><span class="score-total c-blue">48</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-good">Bueno</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">06</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/lava18/google-play-store-apps" target="_blank">Google Play Store Apps</a></td>
+        <td class="c-green">8</td><td class="c-blue">6</td><td class="c-green">8</td><td class="c-green">9</td><td class="c-green">8</td><td class="c-green">8</td>
+        <td><div class="score-cell"><span class="score-total c-blue">47</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-good">Bueno</span></td>
+        <td><span class="rec-yes">✓ Sí</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">07</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions" target="_blank">Food.com Recipes &amp; Interactions</a></td>
+        <td class="c-green">8</td><td class="c-green">10</td><td class="c-green">9</td><td class="c-blue">6</td><td class="c-blue">6</td><td class="c-blue">7</td>
+        <td><div class="score-cell"><span class="score-total c-blue">46</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-good">Bueno</span></td>
+        <td><span class="rec-opt">~ Opcional</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">08</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/taranenkodaria/videogame-metacritic" target="_blank">VideoGame Metacritic</a></td>
+        <td class="c-green">8</td><td class="c-amber">4</td><td class="c-blue">7</td><td class="c-blue">6</td><td class="c-blue">7</td><td class="c-blue">7</td>
+        <td><div class="score-cell"><span class="score-total c-amber">39</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-acceptable">Aceptable</span></td>
+        <td><span class="rec-opt">~ Opcional</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">09</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/martinkanju/dirty-dataset-to-practice-data-cleaning" target="_blank">Dirty Dataset (music tours)</a></td>
+        <td class="c-blue">6</td><td class="c-red">1</td><td class="c-amber">4</td><td class="c-green">8</td><td class="c-red">3</td><td class="c-red">3</td>
+        <td><div class="score-cell"><span class="score-total c-red">25</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-poor">Deficiente</span></td>
+        <td><span class="rec-no">✗ No</span></td>
+      </tr>
+      <tr>
+        <td><span class="rank-num">10</span></td>
+        <td><a class="ds-link" href="https://www.kaggle.com/datasets/zuhairkhan13/cleaning-practice-with-errors-and-missing-values" target="_blank">Cleaning Practice (errors)</a></td>
+        <td class="c-blue">6</td><td class="c-red">1</td><td class="c-red">3</td><td class="c-green">8</td><td class="c-red">3</td><td class="c-red">3</td>
+        <td><div class="score-cell"><span class="score-total c-red">24</span><span class="score-max">/60</span></div></td>
+        <td><span class="badge badge-poor">Deficiente</span></td>
+        <td><span class="rec-no">✗ No</span></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ══════════════════════════════ WINNER BANNER ═════════════════════════════ -->
+<section class="section">
+  <div class="section-label">Recomendación definitiva</div>
+  <div class="winner-banner">
+    <div class="winner-icon">🏆</div>
+    <div class="winner-text">
+      <h3>Mejor dataset para el proyecto</h3>
+      <h2>Hotel Booking Demand</h2>
+      <p>Dataset ideal para un proyecto académico completo de ciencia de datos. Incluye limpieza real (nulos en agent/company, outliers en lead_time), una variable objetivo clara para clasificación (is_canceled), y riqueza de variables numéricas, categóricas y temporales. Con 119,390 registros y 32 columnas es el equilibrio perfecto entre tamaño, complejidad y contexto de negocio comprensible para cualquier audiencia.</p>
+      <a class="ds-link-btn" href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand" target="_blank">
+        Ver en Kaggle <span class="arrow">↗</span>
+      </a>
+    </div>
+  </div>
+ 
+  <!-- ══ FICHAS DETALLADAS ══ -->
+  <div class="section-title" style="margin-top:40px;">Fichas detalladas por dataset</div>
+  <div class="cards-grid">
+ 
+    <!-- 1 Hotel Booking -->
+    <div class="ds-card winner">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#01</span>
+            <span class="badge badge-excellent">Excelente</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">Hotel Booking Demand</div>
+          <div class="ds-card-desc">Reservas hoteleras de dos hoteles de Portugal (ciudad y resort), del período julio 2015 a julio 2017.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>119,390</span></div>
+            <div class="ds-meta-item">Columnas: <span>32</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>8.8</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/jessemostipak/hotel-booking-demand" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-green">54</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">hotel, is_canceled, lead_time, arrival_date_year, arrival_date_month, stays_in_weekend_nights, stays_in_week_nights, adults, children, babies, meal, country, market_segment, distribution_channel, is_repeated_guest, previous_cancellations, reserved_room_type, assigned_room_type, booking_changes, deposit_type, agent, company, days_in_waiting_list, customer_type, adr, required_car_parking_spaces, total_of_special_requests, reservation_status</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">Variable objetivo clarísima: <strong>is_canceled</strong> (clasificación binaria). Nulos realistas en columnas <em>agent</em> y <em>company</em>. Outliers notables en <em>lead_time</em> y <em>adr</em>. Mix perfecto de variables numéricas, categóricas y fechas. Problema de negocio universal (predicción de cancelaciones hoteleras) comprensible para cualquier audiencia académica. Es el dataset más equilibrado del grupo y el mejor candidato para un proyecto completo de limpieza + EDA + ML.</div>
+      </div>
+    </div>
+ 
+    <!-- 2 DataCo -->
+    <div class="ds-card winner">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#02</span>
+            <span class="badge badge-excellent">Excelente</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">DataCo Smart Supply Chain</div>
+          <div class="ds-card-desc">Cadena de suministro global simulando órdenes, envíos, clientes, productos y finanzas de múltiples regiones.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>180,519</span></div>
+            <div class="ds-meta-item">Columnas: <span>53</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>~7</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/shashwatwork/dataco-smart-supply-chain-for-big-data-analysis" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-green">53</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">Type, Days for shipping (real), Days for shipment (scheduled), Benefit per order, Sales per customer, Delivery Status, Late_delivery_risk, Category Name, Customer City, Customer Country, Customer Segment, Department Name, Market, Order City, Order Country, Order Item Discount, Order Item Profit Ratio, Order Item Quantity, Sales, Order Profit Per Order, Product Name, Shipping Mode...</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">Con 53 columnas es el dataset más rico en variables del grupo. Objetivos múltiples: <strong>Late_delivery_risk</strong> (clasificación) o <strong>Order Profit</strong> (regresión). Incluye variables de cliente, producto, región y tiempo. Datos empresariales reales de cadena de suministro global. Ideal si el proyecto tiene enfoque logístico o comercial.</div>
+      </div>
+    </div>
+ 
+    <!-- 3 NFL -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#03</span>
+            <span class="badge badge-excellent">Excelente</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">NFL Play-by-Play 2009–2018</div>
+          <div class="ds-card-desc">Registro detallado de cada jugada de la NFL generado con nflscrapR, con probabilidades de victoria y puntos esperados.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>356,768</span></div>
+            <div class="ds-meta-item">Columnas: <span>100+</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>~6</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/maxhorowitz/nflplaybyplay2009to2016" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-green">52</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:100%"></div></div><span class="crit-row-score c-green">10</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">game_id, play_id, home_team, away_team, posteam, defteam, side_of_field, yardline_100, game_date, quarter_seconds_remaining, down, goal_to_go, ydstogo, ydsnet, play_type, yards_gained, fumble, interception, pass_touchdown, rush_touchdown, return_touchdown, penalty, score_differential, ep, epa, wp, wpa, air_yards, yards_after_catch...</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">El más masivo del grupo: 356K filas y más de 100 columnas. Muchos nulos realistas en variables calculadas (win_probability, expected_points). Excelente para análisis temporal por temporada. La principal limitación es el nicho deportivo, que puede dificultar el contexto de negocio para audiencias no familiarizadas con el fútbol americano.</div>
+      </div>
+    </div>
+ 
+    <!-- 4 Spotify -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#04</span>
+            <span class="badge badge-good">Bueno</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">Spotify Tracks Dataset</div>
+          <div class="ds-card-desc">114,000 canciones de Spotify distribuidas en múltiples géneros con características de audio detalladas obtenidas vía API.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>114,000</span></div>
+            <div class="ds-meta-item">Columnas: <span>20</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>~8</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-blue">49</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">track_id, artists, album_name, track_name, popularity (0–100), duration_ms, explicit, danceability, energy, key, loudness, mode, speechiness, acousticness, instrumentalness, liveness, valence, tempo, time_signature, track_genre</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">16 variables numéricas + 4 categóricas. Variable objetivo natural: <strong>popularity</strong> (0–100) para regresión, o popularidad binaria para clasificación. Datos bastante limpios (penaliza en criterio suciedad). Excelente para correlaciones entre características de audio y popularidad. Muy apto para clustering de géneros musicales.</div>
+      </div>
+    </div>
+ 
+    <!-- 5 Wine -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#05</span>
+            <span class="badge badge-good">Bueno</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">Wine Reviews</div>
+          <div class="ds-card-desc">130K reseñas de vinos de la revista Wine Enthusiast: puntuación, precio, varietal, región y descripción en texto libre.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>129,971</span></div>
+            <div class="ds-meta-item">Columnas: <span>13–14</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>~9</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/zynicide/wine-reviews" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-blue">48</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">country, description (texto libre), designation, points (80–100), price, province, region_1, region_2, taster_name, taster_twitter_handle, title, variety, winery</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">Destaca por incluir texto libre en la columna <strong>description</strong> (ideal para NLP). Nulos en <em>price</em>, <em>region_2</em> y <em>designation</em>. Outliers en precios extremos. Dos targets posibles: predecir puntuación (regresión) o rango de precio (clasificación). El Usability ~9 indica que es algo limpio, lo que penaliza levemente.</div>
+      </div>
+    </div>
+ 
+    <!-- 6 Google Play -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#06</span>
+            <span class="badge badge-good">Bueno</span>
+            <span class="rec-yes">✓ Recomendado</span>
+          </div>
+          <div class="ds-card-name">Google Play Store Apps</div>
+          <div class="ds-card-desc">10,841 aplicaciones del Play Store de Android con datos de rating, categoría, instalaciones, precio y tipo de contenido.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>10,841</span></div>
+            <div class="ds-meta-item">Columnas: <span>13</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>~7</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/lava18/google-play-store-apps" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-blue">47</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">App, Category, Rating, Reviews, Size, Installs, Type (Free/Paid), Price, Content Rating, Genres, Last Updated, Current Ver, Android Ver</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">Muy "sucio" en el buen sentido: columna <em>Installs</em> en formato "1,000,000+" (requiere parsing), <em>Size</em> mezclado con "Varies with device", 1,474 nulos en <em>Rating</em>. Ideal para practicar limpieza intensiva. El tamaño bajo (~10K filas) penaliza en el criterio de tamaño, pero la riqueza de limpieza lo compensa.</div>
+      </div>
+    </div>
+ 
+    <!-- 7 Food.com -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#07</span>
+            <span class="badge badge-good">Bueno</span>
+            <span class="rec-opt">~ Opcional</span>
+          </div>
+          <div class="ds-card-name">Food.com Recipes &amp; Interactions</div>
+          <div class="ds-card-desc">180K+ recetas y más de 1 millón de reseñas de usuarios cubriendo 18 años de actividad en Food.com (GeniusKitchen).</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas recetas: <span>180K+</span></div>
+            <div class="ds-meta-item">Filas reviews: <span>1M+</span></div>
+            <div class="ds-meta-item">Columnas: <span>12 / 5</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/shuyangli94/food-com-recipes-and-user-interactions" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-blue">46</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:100%"></div></div><span class="crit-row-score c-green">10</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-green" style="width:90%"></div></div><span class="crit-row-score c-green">9</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:70%"></div></div><span class="crit-row-score c-blue">7</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales (RAW_recipes)</div>
+          <div class="cols-text">name, id, minutes, contributor_id, submitted (fecha), tags (lista), nutrition (array: cal, fat, sugar, sodium, protein, sat_fat, carbs), n_steps, steps (lista), description, ingredients (lista), n_ingredients</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">Masivo y complejo. Las columnas de listas en strings (ingredients, steps, tags) requieren parsing especial. Muy orientado a NLP y sistemas de recomendación. La variable objetivo no es obvia para clasificación o regresión estándar. Se recomienda solo si el proyecto tiene enfoque NLP o recomendación.</div>
+      </div>
+    </div>
+ 
+    <!-- 8 Metacritic -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#08</span>
+            <span class="badge badge-acceptable">Aceptable</span>
+            <span class="rec-opt">~ Opcional</span>
+          </div>
+          <div class="ds-card-name">VideoGame Metacritic</div>
+          <div class="ds-card-desc">Videojuegos scrapeados de Metacritic con puntuación de críticos, puntuación de usuarios, plataforma, género y fecha de lanzamiento.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>~4,000–6,000</span></div>
+            <div class="ds-meta-item">Columnas: <span>~8–10</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>N/D</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/taranenkodaria/videogame-metacritic" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-amber">39</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:40%"></div></div><span class="crit-row-score c-amber">4</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:70%"></div></div><span class="crit-row-score c-blue">7</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:70%"></div></div><span class="crit-row-score c-blue">7</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:70%"></div></div><span class="crit-row-score c-blue">7</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">name, platform, release_date, genre, developer, metascore (puntuación crítica 0–100), user_score (puntuación de usuarios 0–10)</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Análisis y justificación</div>
+        <div class="notes-text">El principal problema es el tamaño: con menos de 10,000 filas y pocas columnas, el análisis estadístico es limitado. Adecuado para principiantes, pero insuficiente para un proyecto robusto de ML. Si se elige, se recomienda combinar con otro dataset de videojuegos para aumentar el volumen.</div>
+      </div>
+    </div>
+ 
+    <!-- 9 Dirty Dataset -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#09</span>
+            <span class="badge badge-poor">Deficiente</span>
+            <span class="rec-no">✗ No recomendado</span>
+          </div>
+          <div class="ds-card-name">Dirty Dataset (music tours)</div>
+          <div class="ds-card-desc">Lista de las giras musicales más rentables históricamente. Dataset intencionalmente sucio para practicar limpieza básica de datos.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>&lt; 200</span></div>
+            <div class="ds-meta-item">Columnas: <span>~11</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>N/D</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/martinkanju/dirty-dataset-to-practice-data-cleaning" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-red">25</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:10%"></div></div><span class="crit-row-score c-red">1</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-coral" style="width:40%"></div></div><span class="crit-row-score c-amber">4</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:30%"></div></div><span class="crit-row-score c-red">3</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:30%"></div></div><span class="crit-row-score c-red">3</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Columnas principales</div>
+          <div class="cols-text">rank, actualGross, adjustedGross2022, artist, tourTitle, year (rango), shows, averageGross, ref (notas con errores de codificación)</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Por qué no se recomienda</div>
+        <div class="notes-text">Demasiado pequeño (&lt;200 filas) para cualquier análisis estadístico o modelo de ML. Es útil únicamente como ejercicio aislado de limpieza básica de datos. Sin variable objetivo definida. Sin riqueza de variables. No escala a un proyecto académico completo.</div>
+      </div>
+    </div>
+ 
+    <!-- 10 Cleaning Practice -->
+    <div class="ds-card">
+      <div class="ds-card-header">
+        <div class="ds-card-left">
+          <div class="ds-card-meta">
+            <span class="ds-rank-badge">#10</span>
+            <span class="badge badge-poor">Deficiente</span>
+            <span class="rec-no">✗ No recomendado</span>
+          </div>
+          <div class="ds-card-name">Cleaning Practice (errors &amp; missing values)</div>
+          <div class="ds-card-desc">Dataset sintético y minimalista con errores e inconsistencias introducidas manualmente para practicar limpieza de datos básica.</div>
+          <div class="ds-meta-row">
+            <div class="ds-meta-item">Filas: <span>&lt; 500</span></div>
+            <div class="ds-meta-item">Columnas: <span>~6–8</span></div>
+            <div class="ds-meta-item">Usability Kaggle: <span>N/D</span></div>
+          </div>
+          <a class="ds-link-btn" href="https://www.kaggle.com/datasets/zuhairkhan13/cleaning-practice-with-errors-and-missing-values" target="_blank">Abrir en Kaggle ↗</a>
+        </div>
+        <div class="ds-card-right">
+          <div class="ds-score-big c-red">24</div>
+          <div class="ds-score-label">/ 60 puntos</div>
+        </div>
+      </div>
+      <div class="ds-card-body">
+        <div class="criteria-section">
+          <div class="crit-section-title">Puntajes por criterio</div>
+          <div class="crit-row"><span class="crit-row-label">Estructura</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-blue" style="width:60%"></div></div><span class="crit-row-score c-blue">6</span></div>
+          <div class="crit-row"><span class="crit-row-label">Tamaño</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:10%"></div></div><span class="crit-row-score c-red">1</span></div>
+          <div class="crit-row"><span class="crit-row-label">Complejidad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:30%"></div></div><span class="crit-row-score c-red">3</span></div>
+          <div class="crit-row"><span class="crit-row-label">Suciedad</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-teal" style="width:80%"></div></div><span class="crit-row-score c-green">8</span></div>
+          <div class="crit-row"><span class="crit-row-label">Negocio</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:30%"></div></div><span class="crit-row-score c-red">3</span></div>
+          <div class="crit-row"><span class="crit-row-label">EDA</span><div class="crit-bar-wrap"><div class="crit-bar-fill fill-red" style="width:30%"></div></div><span class="crit-row-score c-red">3</span></div>
+        </div>
+        <div class="criteria-section">
+          <div class="crit-section-title">Estructura</div>
+          <div class="cols-text">Información no disponible públicamente — estructura mínima con errores introducidos manualmente (N/D en columnas específicas).</div>
+        </div>
+      </div>
+      <div class="notes-section">
+        <div class="notes-label">Por qué no se recomienda</div>
+        <div class="notes-text">Dataset sintético creado exclusivamente para practicar limpieza de datos en sus formas más básicas. No representa datos reales ni un problema de negocio genuino. Sin variables ricas, sin target claro y sin capacidad para modelado de ML.</div>
+      </div>
+    </div>
+ 
+  </div>
+</section>
+ 
+<div class="divider"></div>
+ 
+<!-- ══════════════════════════════ FOOTER ════════════════════════════════════ -->
+<footer>
+  <p>Evaluación generada con Claude (Anthropic) · Framework de 6 criterios · Puntaje máximo: 60 puntos</p>
+  <p style="color:var(--muted);">Todos los datasets disponibles en <a href="https://www.kaggle.com" target="_blank">kaggle.com</a></p>
+</footer>
+ 
+</body>
+</html>
+ 
